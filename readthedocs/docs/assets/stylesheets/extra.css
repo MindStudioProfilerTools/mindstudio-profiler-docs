@@ -76,6 +76,11 @@
   color: var(--home-ink);
 }
 
+/* Read the Docs 注入的版本浮层会固定覆盖首页首屏，首页已有清晰的站点导航。 */
+body:has(.home-page) readthedocs-flyout {
+  display: none !important;
+}
+
 [data-md-color-scheme="slate"] .md-typeset .home-page {
   --home-ink: #f3f7fb;
   --home-muted: #a8b7c7;
