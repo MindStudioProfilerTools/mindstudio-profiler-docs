@@ -24,6 +24,6 @@ jobs:
 
           curl --fail --show-error --silent \
             --request POST \
-            --form "branches=main" \
-            --form "token=${RTD_WEBHOOK_TOKEN}" \
+            --data-urlencode "branches=main" \
+            --data-urlencode "token=${RTD_WEBHOOK_TOKEN}" \
             "${RTD_WEBHOOK_URL}"
