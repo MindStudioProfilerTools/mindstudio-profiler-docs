@@ -1,4 +1,6 @@
 ---
+title: 首页
+description: 面向 Ascend 场景的 Profiling 工具集合，覆盖采集、分析、监控、打点与性能调优。
 hide:
   - navigation
   - toc
@@ -22,7 +24,7 @@ hide:
 </p>
 
 <div class="home-news" data-interval="5200">
-  <span class="home-news__label">News 🔥</span>
+  <span class="home-news__label">最新动态 🔥</span>
   <ul class="home-news__list">
     <li class="home-news__item is-active">
       <span class="home-news__spark" aria-hidden="true">✨</span>
@@ -42,6 +44,41 @@ hide:
     </li>
   </ul>
 </div>
+
+## 先从这里开始
+
+如果你还不确定该用哪个工具，先按目标选择入口。每张卡片都指向一条可以继续执行的文档路径。
+
+<div class="home-start grid cards" markdown>
+
+-   **[第一次使用 Profiling](./getting-started/index.md)**
+
+    ---
+
+    用十分钟完成工具选择、短采集、结果打开和第一次验证。
+
+-   **[我已经有 Profiling 数据](./msinsight/index.md)**
+
+    ---
+
+    先用 MindStudio Insight 查看 Timeline、算子和设备活动，再决定是否深入分析。
+
+-   **[我需要定位性能瓶颈](./guides/index.md)**
+
+    ---
+
+    按下发、计算、通信和长任务抖动等问题类型选择分析路径。
+
+-   **[我需要监控集群长任务](./msmonitor/index.md)**
+
+    ---
+
+    先用轻量监控发现异常，再按时间窗口触发动态采集。
+
+</div>
+
+!!! tip "建议的学习顺序"
+    先阅读[快速入门](./getting-started/index.md)，再根据场景进入工具文档。遇到具体问题时，优先查看[性能分析与调优指引](./guides/index.md)和[Profiling 案例](./profiling-cases/index.md)。
 
 <style>
 .ai-arch-container {

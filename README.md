@@ -16,6 +16,18 @@ MindStudio Profiling Tools 文档托管仓库。
 
 站点还包含本仓库手写维护的总览、指南、Profiling Cases 等页面。
 
+## 你要找什么
+
+| 需求 | 入口 |
+| --- | --- |
+| 第一次使用或不知道从哪个工具开始 | [快速入门](readthedocs/docs/getting-started/index.md) |
+| 选择采集工具、理解数据层级 | [性能调优工具全景](readthedocs/docs/overview/index.md) |
+| 按问题类型查找分析方法 | [性能分析与调优指引](readthedocs/docs/guides/index.md) |
+| 查看完整工具文档 | [站点导航配置](readthedocs/docs/.nav.yml) |
+| 参与文档聚合或本地构建 | 继续阅读本文的“本地准备”和“本地构建” |
+
+站点读者无需克隆本仓库。直接访问线上站点即可从[快速入门](https://mindstudio-profiler-docs.readthedocs.io/zh-cn/latest/getting-started/)开始。只有需要修改文档、验证构建或同步子模块时，才需要准备本地环境。
+
 ## 目录说明
 
 ```text
@@ -24,7 +36,7 @@ MindStudio Profiling Tools 文档托管仓库。
 │   ├── docs/                          # MkDocs 文档根目录
 │   │   ├── <tool>/                    # 由子模块自动生成，勿手工修改（已被 .gitignore 忽略）
 │   │   ├── whats-new/                 # 由脚本自动生成（已被 .gitignore 忽略）
-│   │   └── overview|guides|profiling-cases|torch_npu_profiler/  # 本仓库手写维护
+│   │   └── getting-started|overview|guides|profiling-cases|torch_npu_profiler/  # 本仓库手写维护
 │   ├── mkdocs.yml                     # MkDocs 配置（主题、i18n、插件、导航翻译）
 │   ├── hooks.py                       # MkDocs 钩子：语言切换链接与英文页相对资源修正
 │   ├── overrides/                     # 主题覆盖（关闭头部语言切换器）
@@ -44,7 +56,7 @@ MindStudio Profiling Tools 文档托管仓库。
 
 ## 本地准备
 
-建议使用 Python 3.10+。
+建议使用 Python 3.10+，并在仓库内创建虚拟环境，避免影响系统 Python。
 
 先拉取仓库和子模块：
 
@@ -53,21 +65,31 @@ git clone --recurse-submodules <repo-url>
 cd mindstudio-profiler-docs
 git submodule sync --recursive
 git submodule update --init --recursive
-git submodule update --remote --recursive
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
 安装文档依赖：
 
 ```bash
-python3 -m pip install -r readthedocs/requirements.lock.txt
+python -m pip install --upgrade pip
+python -m pip install -r readthedocs/requirements.lock.txt
 ```
 
 `requirements.txt` 只写范围约束，`requirements.lock.txt` 是锁定版本（Read the Docs 安装的就是它）。
-调整依赖后需要重新生成锁定文件（需要先安装 [uv](https://docs.astral.sh/uv/)，例如 `python3 -m pip install uv`）：
+调整依赖后需要重新生成锁定文件（需要先安装 [uv](https://docs.astral.sh/uv/)，例如 `python -m pip install uv`）：
 
 ```bash
 uv pip compile readthedocs/requirements.txt --python .venv/bin/python -o readthedocs/requirements.lock.txt
 ```
+
+如果需要同步各工具仓库的最新文档，再显式执行：
+
+```bash
+git submodule update --remote --recursive
+```
+
+该命令会更新子模块工作树，建议在单独分支中执行并检查差异。
 
 ## 本地启动服务
 
@@ -84,6 +106,8 @@ uv pip compile readthedocs/requirements.txt --python .venv/bin/python -o readthe
 ```bash
 python3 readthedocs/scripts/build_docs.py
 ```
+
+如果只想确认手写页面和配置是否可构建，也可以在不更新子模块的情况下直接运行上述脚本。脚本在上游暂时不可达时会保留已有内容并输出警告。
 
 然后启动本地服务：
 

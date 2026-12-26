@@ -1,12 +1,15 @@
 nav:
-  - Home: index.md
-  - Overview: overview
+  - 首页: index.md
+  - 快速入门: getting-started
+  - 工具全景: overview
   - 新特性: whats-new
-  - msProf: msprof
-  - PyTorch Profiler: torch_npu_profiler
-  - MSPTI: mspti
-  - msMonitor: msmonitor
-  - msprof-analyze: msprof-analyze
-  - MindStudio Insight: msinsight
-  - msAgent: msagent
-  - Profiling Cases: profiling-cases
+  - 工具文档:
+      - msProf: msprof
+      - PyTorch Profiler: torch_npu_profiler
+      - MSPTI: mspti
+      - msMonitor: msmonitor
+      - msprof-analyze: msprof-analyze
+      - MindStudio Insight: msinsight
+      - msAgent: msagent
+  - 使用指南: guides
+  - 实战案例: profiling-cases

@@ -222,6 +222,27 @@
   margin-top: auto;
 }
 
+.md-typeset .home-start {
+  margin: 1.25rem 0 1.4rem;
+}
+
+.md-typeset .home-start > ul,
+.md-typeset .home-start > ol {
+  margin: 0;
+}
+
+.md-typeset .home-start strong a {
+  color: inherit;
+}
+
+.md-typeset .home-start strong a:hover {
+  color: var(--mstt-primary);
+}
+
+.md-typeset .home-start + .admonition {
+  margin-top: 1.2rem;
+}
+
 /* 新特性页：特性条目下的「使用」说明，用左侧色条与浅色文字区分于普通列表项。 */
 .md-typeset .whats-new-usage {
   margin: 0.3rem 0 0.7rem;
