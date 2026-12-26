@@ -8,28 +8,50 @@
   --md-typeset-a-color: var(--mstt-primary);
 }
 
-[data-md-color-scheme="default"] .md-header,
-[data-md-color-scheme="default"] .md-tabs {
-  background: #fff;
+.md-header {
+  color: #f1f8fc;
+  background: #071827 !important;
+  border-bottom: 1px solid rgba(92, 215, 243, 0.2);
+  box-shadow: 0 1px 0 rgba(8, 24, 39, 0.35);
 }
 
-[data-md-color-scheme="default"] .md-header {
-  color: rgba(0, 0, 0, 0.87);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: none;
+.md-tabs {
+  background: #0b2238 !important;
+  border-bottom: 1px solid rgba(92, 215, 243, 0.16);
 }
 
-[data-md-color-scheme="default"] .md-header__button,
-[data-md-color-scheme="default"] .md-header__title,
-[data-md-color-scheme="default"] .md-tabs__link {
-  color: rgba(0, 0, 0, 0.87);
+.md-header__button,
+.md-header__title,
+.md-tabs__link {
+  color: #e6f4f8 !important;
 }
 
-[data-md-color-scheme="default"] .md-tabs__link--active,
-[data-md-color-scheme="default"] .md-tabs__link:hover,
+.md-tabs__link--active,
+.md-tabs__link:hover,
 .md-nav__link--active,
 .md-nav__item .md-nav__link:hover {
   color: var(--mstt-primary);
+}
+
+.md-header__button:hover,
+.md-header__button:focus,
+.md-tabs__link:focus-visible {
+  color: #60ddf6 !important;
+}
+
+.md-header .md-search__form {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(195, 235, 246, 0.2);
+}
+
+.md-header .md-search__input,
+.md-header .md-search__input::placeholder,
+.md-header .md-search__icon {
+  color: #e6f4f8;
+}
+
+.md-header .md-search__input::placeholder {
+  color: #9db9c7;
 }
 
 [data-md-color-scheme="default"] .md-nav__item--section > label.md-nav__link .md-ellipsis {
@@ -84,6 +106,17 @@
   --home-accent: #62d0f4;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-md-color-scheme="default"]) .md-typeset .home-page {
+    --home-ink: #edf5fa;
+    --home-muted: #a8b7c7;
+    --home-line: rgba(226, 236, 246, 0.16);
+    --home-surface: #111f33;
+    --home-soft: #142337;
+    --home-accent: #62d0f4;
+  }
+}
+
 /* Read the Docs 注入的版本浮层会覆盖首页内容，版本入口仍保留在其他页面。 */
 body:has(.home-page) readthedocs-flyout {
   display: none !important;
@@ -108,6 +141,7 @@ body:has(.home-page) readthedocs-flyout {
 }
 
 .home-hero {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(17rem, 0.52fr);
   gap: 3.5rem;
@@ -117,13 +151,27 @@ body:has(.home-page) readthedocs-flyout {
   overflow: hidden;
   border-radius: 0.7rem;
   color: #effaff;
-  background: #102b43;
+  background:
+    linear-gradient(135deg, rgba(8, 25, 42, 0.98), rgba(13, 46, 72, 0.98)),
+    #102b43;
   box-shadow: 0 16px 36px rgba(8, 31, 55, 0.16);
+}
+
+.home-hero::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(103, 224, 247, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(103, 224, 247, 0.06) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.5), transparent 72%);
+  content: "";
 }
 
 .home-hero__main {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   padding: 0.25rem 0 0.15rem;
 }
 
@@ -143,16 +191,47 @@ body:has(.home-page) readthedocs-flyout {
 .home-hero__brand {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.45rem;
   margin-bottom: 2.1rem;
   color: #effaff;
-  font-size: 0.88rem;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 
 .home-hero__brand img {
-  border-radius: 0.55rem;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.2);
+  flex: 0 0 auto;
+  border-radius: 0.7rem;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+}
+
+.home-hero__brand > a {
+  display: block;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+}
+
+.home-hero__brand > a img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.home-hero__brand-name {
+  color: #67dcf5;
+  font-family: var(--md-code-font-family);
+  letter-spacing: 0.08em;
+}
+
+.home-hero__brand-divider {
+  color: #6b8ea2;
+  font-family: var(--md-code-font-family);
+}
+
+.home-hero__brand-product {
+  color: #effaff;
+  font-size: 0.76rem;
+  white-space: nowrap;
 }
 
 .home-kicker {
@@ -218,6 +297,25 @@ body:has(.home-page) readthedocs-flyout {
   border-color: #62d0f4;
 }
 
+.home-hero__platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1.35rem;
+  color: #82b8c9;
+  font-family: var(--md-code-font-family);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.home-hero__platforms span {
+  padding: 0.33rem 0.55rem;
+  border: 1px solid rgba(98, 208, 244, 0.27);
+  border-radius: 0.25rem;
+  background: rgba(98, 208, 244, 0.06);
+}
+
 .home-hero__side {
   position: relative;
   display: grid;
@@ -249,7 +347,7 @@ body:has(.home-page) readthedocs-flyout {
 
 .home-hero__side a {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   grid-template-columns: 2rem 1fr auto;
   gap: 0.7rem;
@@ -431,6 +529,16 @@ body:has(.home-page) readthedocs-flyout {
 
   .home-hero__brand {
     margin-bottom: 1.8rem;
+  }
+
+  .home-hero__brand > a {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .home-hero__brand-product {
+    font-size: 0.7rem;
   }
 
   .home-hero h1 {

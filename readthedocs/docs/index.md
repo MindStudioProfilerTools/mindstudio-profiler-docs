@@ -11,19 +11,26 @@ hide:
 <header class="home-hero" aria-labelledby="home-title">
   <div class="home-hero__main">
     <div class="home-hero__brand">
-      <img src="./assets/logos/mindstudio.jpg" alt="MindStudio" width="36" height="36">
-      <span>MindStudio Profiler Tools</span>
+      <img src="./assets/logos/ascend-mark.svg" alt="Ascend" width="40" height="40">
+      <span class="home-hero__brand-name">ASCEND</span>
+      <span class="home-hero__brand-divider">/</span>
+      <span class="home-hero__brand-product">MindStudio Profiler Tools</span>
     </div>
-    <p class="home-kicker">ASCEND / PERFORMANCE TOOLS</p>
+    <p class="home-kicker">ASCEND NPU / PERFORMANCE TOOLCHAIN</p>
     <h1 id="home-title">Ascend 性能调优工具</h1>
     <p class="home-hero__summary">面向昇腾训练、推理与集群场景，覆盖性能采集、可视化分析、在线监控和问题定位。</p>
     <div class="home-hero__links">
       <a class="md-button md-button--primary" href="./getting-started/">快速入门</a>
       <a class="md-button" href="./overview/">工具全景</a>
     </div>
+    <div class="home-hero__platforms" aria-label="支持场景">
+      <span>TRAINING</span>
+      <span>INFERENCE</span>
+      <span>CLUSTER</span>
+    </div>
   </div>
   <div class="home-hero__side" aria-label="工具能力分类">
-    <span class="home-hero__side-label">TOOL CATEGORIES</span>
+    <span class="home-hero__side-label">ASCEND NPU / TOOL STACK</span>
     <a href="#capture"><b>01</b><span>采集与解析</span><i aria-hidden="true">↗</i></a>
     <a href="#analysis"><b>02</b><span>可视化与分析</span><i aria-hidden="true">↗</i></a>
     <a href="#monitor"><b>03</b><span>监控与动态采集</span><i aria-hidden="true">↗</i></a>
