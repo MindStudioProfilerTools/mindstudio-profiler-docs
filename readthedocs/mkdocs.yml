@@ -1,4 +1,4 @@
-site_name: Ascend Profiler Tools
+site_name: MindStudio Profiler Tools
 site_description: Ascend performance tooling portal built from MSTT submodules.
 site_url: https://mindstudio-profiler-docs.readthedocs.io/zh-cn/latest/
 repo_url: https://gitcode.com/Ascend/mstt
@@ -12,8 +12,8 @@ theme:
   name: material
   custom_dir: overrides
   language: zh
-  logo: assets/logos/ascend-mark.svg
-  favicon: assets/logos/ascend-mark.svg
+  logo: assets/logos/mindstudio.jpg
+  favicon: assets/logos/mindstudio.jpg
   features:
     - content.code.copy
     - content.tabs.link

@@ -11,10 +11,14 @@ hide:
 <header class="home-hero" aria-labelledby="home-title">
   <div class="home-hero__main">
     <div class="home-hero__brand">
-      <img src="./assets/logos/ascend-mark.svg" alt="Ascend" width="40" height="40">
-      <span class="home-hero__brand-name">ASCEND</span>
-      <span class="home-hero__brand-divider">/</span>
-      <span class="home-hero__brand-product">MindStudio Profiler Tools</span>
+      <span class="home-hero__brand-official">
+        <img src="./assets/logos/ascend-logo.svg" alt="Ascend" width="84" height="32">
+      </span>
+      <span class="home-hero__brand-divider">×</span>
+      <span class="home-hero__brand-mindstudio">
+        <img src="./assets/logos/mindstudio.jpg" alt="MindStudio" width="30" height="30">
+        <span>MindStudio Profiler Tools</span>
+      </span>
     </div>
     <p class="home-kicker">ASCEND NPU / PERFORMANCE TOOLCHAIN</p>
     <h1 id="home-title">Ascend 性能调优工具</h1>
