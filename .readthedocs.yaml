@@ -6,14 +6,21 @@ build:
     python: "3.11"
   jobs:
     post_checkout:
-      - git submodule sync --recursive
-      - git submodule update --init --recursive
+      - git submodule sync
+      - git submodule update --init --depth=1 -- msagent msinsight msmonitor msprof msprof-analyze mspti
     pre_build:
-      - python readthedocs/scripts/build_docs.py
+      - python readthedocs/scripts/build_docs.py --strict-sync
 
 submodules:
-  include: all
-  recursive: true
+  # 预构建脚本只读取六个顶层工具仓库，不需要克隆它们的第三方嵌套依赖。
+  include:
+    - msagent
+    - msinsight
+    - msmonitor
+    - msprof
+    - msprof-analyze
+    - mspti
+  recursive: false
 
 python:
   install:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
@@ -7,6 +8,7 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+import time
 from functools import lru_cache
 from pathlib import Path
 
@@ -166,6 +168,9 @@ DEFAULT_DISPLAY_FILE_WHITELIST = {
     "faq.md",
 }
 
+UPSTREAM_FETCH_ATTEMPTS = 3
+UPSTREAM_FETCH_RETRY_DELAY_SECONDS = 3
+
 SHARED_ASSET_EXPORTS = {
     "officialAccount.jpg": {
         "repo": ROOT / "msinsight",
@@ -186,10 +191,6 @@ GITHUB_BLOB_IMAGE_PATTERN = re.compile(
 # 绝对 URL（含协议相对写法）。README 里的 docs/zh、docs/en 路径替换只应作用于
 # 站内相对链接；若不先保护绝对 URL，外部仓库的链接也会被改成不存在的 source/ 路径。
 ABSOLUTE_URL_PATTERN = re.compile(r"(?:https?:)?//[^\s\"'<>()\[\]]+")
-
-
-def run_git(repo: Path, *args: str) -> None:
-    subprocess.run(["git", "-C", str(repo), *args], check=True)
 
 
 def relative_asset_path(from_page: Path, asset_name: str) -> str:
@@ -268,8 +269,69 @@ def export_shared_assets() -> None:
             print(f"[warn] 共享资源 {asset_name} 导出失败，跳过: {error}")
 
 
-def export_latest_branch(repo: Path, branch: str, source_subdir: str, destination: Path) -> None:
-    run_git(repo, "fetch", "origin", branch)
+def fetch_upstream_branch(repo: Path, branch: str) -> None:
+    """Fetch one upstream branch into a deterministic remote-tracking ref.
+
+    Read the Docs checks out this repository at a pinned submodule commit. The
+    documentation export must therefore fetch the configured upstream branch
+    explicitly instead of relying on the submodule checkout being current.
+    Retries cover short GitCode/network interruptions without hiding a final
+    failure from strict CI builds.
+    """
+    refspec = f"+refs/heads/{branch}:refs/remotes/origin/{branch}"
+    last_error = "unknown fetch error"
+    for attempt in range(1, UPSTREAM_FETCH_ATTEMPTS + 1):
+        completed = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(repo),
+                "-c",
+                "http.lowSpeedLimit=1000",
+                "-c",
+                "http.lowSpeedTime=30",
+                "fetch",
+                "--no-tags",
+                "--prune",
+                "origin",
+                refspec,
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+        )
+        if completed.returncode == 0:
+            resolved = subprocess.run(
+                ["git", "-C", str(repo), "rev-parse", f"origin/{branch}"],
+                check=False,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            if resolved.returncode == 0 and resolved.stdout.strip():
+                print(f"[sync] fetched {repo.name} origin/{branch} @ {resolved.stdout.strip()}")
+                return
+
+        last_error = (completed.stderr or completed.stdout or "fetch failed").strip()
+        if attempt < UPSTREAM_FETCH_ATTEMPTS:
+            print(
+                f"[sync] {repo.name} fetch attempt {attempt}/{UPSTREAM_FETCH_ATTEMPTS} failed; "
+                f"retrying in {UPSTREAM_FETCH_RETRY_DELAY_SECONDS}s: {last_error}"
+            )
+            time.sleep(UPSTREAM_FETCH_RETRY_DELAY_SECONDS)
+
+    raise RuntimeError(
+        f"git fetch origin/{branch} failed after {UPSTREAM_FETCH_ATTEMPTS} attempts: {last_error}"
+    )
+
+
+def export_latest_branch(repo: Path, branch: str, source_subdir: str, destination: Path) -> str:
+    fetch_upstream_branch(repo, branch)
+    sha = resolve_branch_sha(repo, branch)
 
     with tempfile.TemporaryDirectory() as temp_dir:
         archive_path = Path(temp_dir) / "source.tar"
@@ -303,6 +365,7 @@ def export_latest_branch(repo: Path, branch: str, source_subdir: str, destinatio
         if destination.exists():
             shutil.rmtree(destination)
         shutil.copytree(staging, destination)
+    return sha
 
 
 def export_text_file(repo: Path, branch: str, repo_path: str) -> str:
@@ -332,16 +395,28 @@ def export_text_file(repo: Path, branch: str, repo_path: str) -> str:
 def export_binary_file(repo: Path, branch: str, repo_path: str, destination: Path) -> None:
     candidates = [f"origin/{branch}:{repo_path}", f"HEAD:{repo_path}"]
     destination.parent.mkdir(parents=True, exist_ok=True)
-    for candidate in candidates:
-        with destination.open("wb") as handle:
-            completed = subprocess.run(
-                ["git", "-C", str(repo), "show", candidate],
-                check=False,
-                stdout=handle,
-                stderr=subprocess.PIPE,
-            )
-        if completed.returncode == 0:
-            return
+    temporary_path: Path | None = None
+    try:
+        for candidate in candidates:
+            with tempfile.NamedTemporaryFile(
+                mode="wb", dir=destination.parent, prefix=f".{destination.name}.", delete=False
+            ) as handle:
+                temporary_path = Path(handle.name)
+                completed = subprocess.run(
+                    ["git", "-C", str(repo), "show", candidate],
+                    check=False,
+                    stdout=handle,
+                    stderr=subprocess.PIPE,
+                )
+            if completed.returncode == 0:
+                os.replace(temporary_path, destination)
+                temporary_path = None
+                return
+            temporary_path.unlink(missing_ok=True)
+            temporary_path = None
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
 
     file_path = repo / repo_path
     if file_path.exists():
@@ -931,7 +1006,7 @@ def generate_tool_page(tool: dict) -> tuple[str, list[str]]:
 
     if source_subdir:
         try:
-            export_latest_branch(tool["repo"], tool["branch"], source_subdir, source_root)
+            sha = export_latest_branch(tool["repo"], tool["branch"], source_subdir, source_root)
             filter_display_tree(source_root, tool)
             build_directory_indexes(source_root, tool["title"])
             for markdown_path in source_root.rglob("*.md"):
@@ -1008,7 +1083,7 @@ def generate_tool_page(tool: dict) -> tuple[str, list[str]]:
     return sha, issues
 
 
-def main() -> None:
+def main(*, strict_sync: bool = False) -> None:
     reset_generated_targets()
     export_shared_assets()
     sync_records: list[tuple[str, str, list[str]]] = []
@@ -1019,7 +1094,6 @@ def main() -> None:
 
     generate_whats_new_page()
 
-    # 构建策略：任一工具同步失败都不阻断构建，站点按当前可用内容发布。这里只做汇总，便于事后排查。
     print("[summary] 上游同步记录（页面源码中可通过 build-info 注释核对）:")
     for slug, sha, issues in sync_records:
         print(f"[summary]   {slug}: {sha} ({'OK' if not issues else '部分失败'})")
@@ -1029,9 +1103,26 @@ def main() -> None:
     if failed:
         print(
             f"[summary] 注意：{len(failed)}/{len(TOOLS)} 个工具未完整同步"
-            f"（{', '.join(failed)}），站点已按可用内容发布。"
+            f"（{', '.join(failed)}）。"
         )
+        if strict_sync:
+            raise SystemExit(
+                "[error] 严格同步模式已阻止发布：请检查上游仓库连通性和分支配置。"
+            )
+        print("[summary] 当前为容错模式，站点将按可用内容继续构建。")
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="同步上游工具文档并生成 MkDocs 页面")
+    parser.add_argument(
+        "--strict-sync",
+        action="store_true",
+        default=os.getenv("DOCS_SYNC_STRICT", "").lower() in {"1", "true", "yes"},
+        help="任一上游工具同步失败时以非零状态退出",
+    )
+    return parser.parse_args()
 
 
 if __name__ == "__main__":
-    main()
+    args = parse_args()
+    main(strict_sync=args.strict_sync)

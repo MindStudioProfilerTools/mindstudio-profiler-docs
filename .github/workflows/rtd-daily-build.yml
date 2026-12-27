@@ -1,4 +1,4 @@
-name: Trigger Read the Docs Build
+name: Refresh Read the Docs
 
 on:
   workflow_dispatch:
@@ -7,9 +7,21 @@ on:
     # 16:00 UTC = 00:00 Asia/Shanghai on the next day.
     - cron: "0 16 * * *"
 
+concurrency:
+  group: rtd-docs-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  RTD_PROJECT_SLUG: mindstudio-profiler-docs
+  RTD_BRANCH: main
+
 jobs:
   trigger-rtd-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Trigger Read the Docs webhook
@@ -17,13 +29,81 @@ jobs:
           RTD_WEBHOOK_URL: ${{ secrets.RTD_WEBHOOK_URL }}
           RTD_WEBHOOK_TOKEN: ${{ secrets.RTD_WEBHOOK_TOKEN }}
         run: |
-          if [ -z "$RTD_WEBHOOK_URL" ] || [ -z "$RTD_WEBHOOK_TOKEN" ]; then
-            echo "RTD_WEBHOOK_URL or RTD_WEBHOOK_TOKEN is not configured."
+          set -euo pipefail
+
+          if [[ -z "$RTD_WEBHOOK_URL" || -z "$RTD_WEBHOOK_TOKEN" ]]; then
+            echo "RTD_WEBHOOK_URL or RTD_WEBHOOK_TOKEN is not configured." >&2
             exit 1
           fi
 
-          curl --fail --show-error --silent \
+          response_file="$(mktemp)"
+          trap 'rm -f "$response_file"' EXIT
+          http_code="$(curl \
+            --retry 5 \
+            --retry-all-errors \
+            --retry-delay 5 \
+            --connect-timeout 20 \
+            --max-time 90 \
+            --silent \
+            --show-error \
+            --output "$response_file" \
+            --write-out '%{http_code}' \
             --request POST \
-            --data-urlencode "branches=main" \
+            --data-urlencode "branches=${RTD_BRANCH}" \
             --data-urlencode "token=${RTD_WEBHOOK_TOKEN}" \
-            "${RTD_WEBHOOK_URL}"
+            "$RTD_WEBHOOK_URL")"
+
+          if [[ ! "$http_code" =~ ^2 ]]; then
+            echo "Read the Docs webhook failed with HTTP $http_code" >&2
+            cat "$response_file" >&2
+            exit 1
+          fi
+
+          echo "Read the Docs webhook accepted the refresh request (HTTP $http_code)."
+
+      - name: Wait for the matching Read the Docs build
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          api_url="https://app.readthedocs.org/api/v3/projects/${RTD_PROJECT_SLUG}/versions/latest/builds/?limit=10"
+          for attempt in $(seq 1 60); do
+            payload="$(curl \
+              --fail \
+              --retry 3 \
+              --retry-all-errors \
+              --retry-delay 3 \
+              --connect-timeout 20 \
+              --max-time 60 \
+              --silent \
+              --show-error \
+              "$api_url")"
+            build="$(jq -c --arg sha "$EXPECTED_SHA" \
+              '[.results[] | select(.commit == $sha)] | .[0] // empty' <<< "$payload")"
+
+            if [[ -z "$build" ]]; then
+              echo "[$attempt/60] Waiting for Read the Docs to register commit $EXPECTED_SHA ..."
+              sleep 10
+              continue
+            fi
+
+            state="$(jq -r '.state.code // "unknown"' <<< "$build")"
+            success="$(jq -r 'if .success == null then "pending" else (.success | tostring) end' <<< "$build")"
+            build_id="$(jq -r '.id' <<< "$build")"
+            echo "[$attempt/60] RTD build $build_id is $state, success=$success"
+
+            if [[ "$state" == "finished" && "$success" == "true" ]]; then
+              echo "Read the Docs build $build_id completed successfully for $EXPECTED_SHA."
+              exit 0
+            fi
+            if [[ "$state" == "finished" && "$success" != "true" ]]; then
+              echo "Read the Docs build $build_id failed for $EXPECTED_SHA." >&2
+              exit 1
+            fi
+
+            sleep 10
+          done
+
+          echo "Timed out waiting for Read the Docs build for $EXPECTED_SHA." >&2
+          exit 1

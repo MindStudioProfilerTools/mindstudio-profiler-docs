@@ -107,7 +107,7 @@ git submodule update --remote --recursive
 python3 readthedocs/scripts/build_docs.py
 ```
 
-如果只想确认手写页面和配置是否可构建，也可以在不更新子模块的情况下直接运行上述脚本。脚本在上游暂时不可达时会保留已有内容并输出警告。
+如果只想确认手写页面和配置是否可构建，也可以在不更新子模块的情况下直接运行上述脚本。默认本地模式在上游暂时不可达时会保留已有内容并输出警告。
 
 然后启动本地服务：
 
@@ -150,10 +150,17 @@ readthedocs/site/
 Read the Docs 上的构建流程定义在 [.readthedocs.yaml](.readthedocs.yaml)，主要步骤是：
 
 1. 同步并更新子模块
-2. 执行 `python readthedocs/scripts/build_docs.py`（脚本会从各子模块的 `origin/master` 导出最新文档并生成本站页面）
+2. 执行 `python readthedocs/scripts/build_docs.py --strict-sync`（脚本会重试拉取各子模块的 `origin/master`，导出最新文档并生成本站页面）
 3. 使用 `readthedocs/mkdocs.yml` 构建站点
 
-本地调试时，建议尽量复用同样的顺序。
+Read the Docs 使用严格同步模式，任何工具文档未能完成同步都会终止本次发布，避免静默发布旧内容。上游导出采用临时目录完成后再替换现有文档，拉取失败不会破坏上一份可用内容。GitHub Actions 每天 00:00（北京时间）触发一次 RTD webhook，并等待与当前仓库提交一致的构建完成后才报告成功。也可以在 Actions 页面手动运行 `Refresh Read the Docs`。
+
+本地调试时，建议尽量复用同样的顺序。需要模拟 CI 的严格行为时运行：
+
+```bash
+python3 readthedocs/scripts/build_docs.py --strict-sync
+mkdocs build -f readthedocs/mkdocs.yml
+```
 
 ## 常见问题
 
