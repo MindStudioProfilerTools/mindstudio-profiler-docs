@@ -579,6 +579,371 @@ body:has(.home-page) readthedocs-flyout {
   color: var(--home-accent) !important;
 }
 
+/* PyTorch Profiler 首页：把采集入口、流程和文档分区整理成单页入口。 */
+.md-typeset .torch-page {
+  --torch-ink: #10233f;
+  --torch-muted: #64748b;
+  --torch-line: rgba(16, 35, 63, 0.14);
+  --torch-surface: #fff;
+  --torch-soft: #f5f8fb;
+  --torch-accent: #315efb;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding-bottom: 2rem;
+  color: var(--torch-ink);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .torch-page {
+  --torch-ink: #edf5fa;
+  --torch-muted: #a8b7c7;
+  --torch-line: rgba(226, 236, 246, 0.16);
+  --torch-surface: #111f33;
+  --torch-soft: #142337;
+  --torch-accent: #66d9ff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-md-color-scheme="default"]) .md-typeset .torch-page {
+    --torch-ink: #edf5fa;
+    --torch-muted: #a8b7c7;
+    --torch-line: rgba(226, 236, 246, 0.16);
+    --torch-surface: #111f33;
+    --torch-soft: #142337;
+    --torch-accent: #66d9ff;
+  }
+}
+
+.md-typeset .torch-page h1,
+.md-typeset .torch-page h2,
+.md-typeset .torch-page h3,
+.md-typeset .torch-page p {
+  margin-top: 0;
+}
+
+.md-typeset .torch-page h1,
+.md-typeset .torch-page h2,
+.md-typeset .torch-page strong {
+  color: var(--torch-ink);
+}
+
+.torch-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.54fr);
+  gap: 3rem;
+  align-items: stretch;
+  margin-bottom: 2.5rem;
+  padding: 2.25rem;
+  overflow: hidden;
+  border-radius: 0.7rem;
+  color: #effaff;
+  background:
+    radial-gradient(circle at 92% 0%, rgba(149, 74, 239, 0.48), transparent 30%),
+    radial-gradient(circle at 0% 100%, rgba(0, 204, 245, 0.34), transparent 34%),
+    linear-gradient(135deg, #0b2d50 0%, #075f8d 54%, #2b449b 100%);
+  box-shadow: 0 18px 42px rgba(34, 73, 139, 0.2);
+}
+
+.torch-hero__main {
+  min-width: 0;
+}
+
+.torch-kicker {
+  margin-bottom: 0.6rem !important;
+  color: #4dd8ff !important;
+  font-family: var(--md-code-font-family);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.torch-hero h1 {
+  margin-bottom: 0.75rem;
+  color: #fff !important;
+  font-size: clamp(2rem, 3.4vw, 2.85rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+}
+
+.torch-hero h1 span {
+  display: block;
+}
+
+.torch-hero__summary {
+  max-width: 42rem;
+  margin-bottom: 1.5rem !important;
+  color: #d5e8f0;
+  font-size: 0.98rem;
+  line-height: 1.8;
+}
+
+.torch-hero__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.torch-hero__links .md-button {
+  margin: 0;
+  border-radius: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.torch-hero__links .md-button--primary {
+  color: #fff;
+  background: linear-gradient(135deg, #315efb, #8147ec);
+  border-color: transparent;
+}
+
+.torch-hero__links .md-button:not(.md-button--primary) {
+  color: #effaff;
+  border-color: rgba(239, 250, 255, 0.5);
+}
+
+.torch-hero__meta {
+  align-self: stretch;
+  padding-left: 1.5rem;
+  border-left: 1px solid rgba(206, 240, 250, 0.25);
+}
+
+.torch-hero__meta-label {
+  display: block;
+  margin-bottom: 0.8rem;
+  color: #9cc5d4;
+  font-family: var(--md-code-font-family);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.torch-hero__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.2rem;
+}
+
+.torch-hero__badges span {
+  padding: 0.35rem 0.55rem;
+  border: 1px solid rgba(118, 226, 250, 0.34);
+  border-radius: 0.25rem;
+  color: #d9f7ff;
+  font-family: var(--md-code-font-family);
+  font-size: 0.63rem;
+  font-weight: 700;
+}
+
+.torch-hero__meta dl {
+  margin: 0;
+}
+
+.torch-hero__meta dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid rgba(206, 240, 250, 0.18);
+}
+
+.torch-hero__meta dt {
+  color: #9cc5d4;
+  font-size: 0.76rem;
+}
+
+.torch-hero__meta dd {
+  margin: 0;
+  color: #effaff;
+  font-size: 0.76rem;
+  text-align: right;
+}
+
+.torch-section {
+  padding: 2.25rem 0;
+  border-bottom: 1px solid var(--torch-line);
+}
+
+.torch-section__heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.2rem;
+}
+
+.torch-section__heading h2 {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.torch-section__heading > p {
+  margin-bottom: 0.15rem;
+  color: var(--torch-muted);
+  font-size: 0.8rem;
+}
+
+.torch-entry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.torch-entry-card {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  gap: 0.8rem;
+  align-items: start;
+  min-height: 7.2rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--torch-line);
+  border-radius: 0.5rem;
+  background: var(--torch-surface);
+  box-shadow: 0 8px 22px rgba(37, 74, 132, 0.05);
+  text-decoration: none !important;
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.torch-entry-card:hover,
+.torch-entry-card:focus-visible {
+  border-color: var(--torch-accent);
+  background: var(--torch-soft);
+  box-shadow: 0 12px 26px rgba(37, 74, 132, 0.11);
+}
+
+.torch-entry-card__index {
+  color: var(--torch-accent);
+  font-family: var(--md-code-font-family);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.torch-entry-card strong,
+.torch-entry-card small {
+  display: block;
+}
+
+.torch-entry-card strong {
+  margin-bottom: 0.35rem;
+  font-size: 0.94rem;
+}
+
+.torch-entry-card small {
+  color: var(--torch-muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.torch-entry-card__arrow,
+.torch-doc-card__arrow {
+  align-self: end;
+  color: var(--torch-muted);
+  font-size: 1rem;
+}
+
+.torch-flow-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.torch-flow-list li {
+  display: grid;
+  gap: 0.35rem;
+  min-height: 7.4rem;
+  padding: 0 1rem;
+  border-left: 1px solid var(--torch-line);
+}
+
+.torch-flow-list li:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.torch-flow-list b {
+  color: var(--torch-accent);
+  font-family: var(--md-code-font-family);
+  font-size: 0.68rem;
+}
+
+.torch-flow-list strong {
+  font-size: 0.92rem;
+}
+
+.torch-flow-list span {
+  color: var(--torch-muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.torch-doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.torch-doc-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 0.45rem;
+  min-height: 8.4rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--torch-line);
+  border-radius: 0.5rem;
+  background: var(--torch-surface);
+  text-decoration: none !important;
+}
+
+.torch-doc-card:hover,
+.torch-doc-card:focus-visible {
+  border-color: var(--torch-accent);
+  background: var(--torch-soft);
+}
+
+.torch-doc-card__tag {
+  color: var(--torch-accent);
+  font-family: var(--md-code-font-family);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.torch-doc-card strong {
+  font-size: 1rem;
+}
+
+.torch-doc-card small {
+  color: var(--torch-muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.torch-reference-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.torch-reference-list a {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--torch-line);
+  border-radius: 0.4rem;
+  color: var(--torch-muted) !important;
+  font-size: 0.78rem;
+  text-decoration: none !important;
+}
+
+.torch-reference-list a:hover,
+.torch-reference-list a:focus-visible {
+  border-color: var(--torch-accent);
+  color: var(--torch-accent) !important;
+}
+
 @media (max-width: 1000px) {
   .home-hero {
     grid-template-columns: 1fr;
@@ -604,6 +969,27 @@ body:has(.home-page) readthedocs-flyout {
 
   .home-tool-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .torch-hero {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .torch-hero__meta {
+    padding: 1.25rem 0 0;
+    border-top: 1px solid rgba(206, 240, 250, 0.25);
+    border-left: 0;
+  }
+
+  .torch-flow-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 0;
+  }
+
+  .torch-flow-list li:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
   }
 }
 
@@ -679,6 +1065,49 @@ body:has(.home-page) readthedocs-flyout {
 
   .home-tool-item {
     min-height: 7.5rem;
+  }
+
+  .torch-hero {
+    padding: 2rem 1.25rem;
+    border-radius: 0.6rem;
+  }
+
+  .torch-hero__meta {
+    padding-top: 1rem;
+  }
+
+  .torch-hero__meta dl > div {
+    gap: 0.5rem;
+  }
+
+  .torch-section {
+    padding: 2rem 0;
+  }
+
+  .torch-section__heading {
+    display: block;
+  }
+
+  .torch-section__heading > p {
+    margin-top: 0.5rem;
+  }
+
+  .torch-entry-grid,
+  .torch-doc-grid,
+  .torch-flow-list {
+    grid-template-columns: 1fr;
+  }
+
+  .torch-flow-list li,
+  .torch-flow-list li:nth-child(3) {
+    min-height: 0;
+    padding: 0 0 1rem;
+    border-left: 0;
+    border-bottom: 1px solid var(--torch-line);
+  }
+
+  .torch-flow-list li:last-child {
+    border-bottom: 0;
   }
 
 }

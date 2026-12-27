@@ -1,6 +1,6 @@
 title: torch_npu.profiler
 nav:
-  - torch_npu.profiler: index.md
+  - Ascend PyTorch Profiler: index.md
   - 快速入门: source/getting_started/quick_start.md
   - 使用指南:
       - profile 接口采集: source/user_guide/profile_api.md
